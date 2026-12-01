@@ -20,6 +20,7 @@ def validate_username(value: str, message: str | None = None):
     for c in value[1:]:
         if not c in VALIDATE_CHARS_FOR_USERNAME:
             raise ValidationError(message)
+    return value
 
 def has_target_chars(value: str, target: str, min_num: int = 1, message: str | None = None):
     if message is None:
@@ -92,3 +93,12 @@ def validate_password(value: str, message: str | None = None):
         if not c in VALIDATE_CHARS_FOR_PASSWORDS:
             raise ValidationError(message)
     return value
+
+def validate_name(value: str, message: str | None = None):
+    if message is None:
+        message = 'The name can not have one or more punctuation chars or digits of numbers! please enter a valid name.'
+    try:
+        has_target_chars(value, PUNCTUATION_CHARS + NUMERIC_CHARS)
+    except:
+        return value
+    raise ValidationError(message)

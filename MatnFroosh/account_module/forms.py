@@ -1,5 +1,6 @@
 from django import forms
-from django.core.validators import EmailValidator
+from django.core.validators import EmailValidator, validate_image_file_extension
+from . import models
 from my_validators import my_validators
 
 class Register_form(forms.Form):
@@ -95,7 +96,7 @@ class ForgotPassword_form(forms.Form):
             'validators' : 'نشانی ایمیل به الگوی درستی وارد نشده است! لطفا یک ایمیل معتبر وارد کنید.',
         })
 
-class EditPassword_form(forms.Form):
+class ResetPassword_form(forms.Form):
     password = forms.CharField(max_length=60, required=True, label='کلمه عبور :', widget=forms.PasswordInput(attrs={
             'maxlength' : 60,
             'required' : True,
@@ -116,3 +117,42 @@ class EditPassword_form(forms.Form):
             'placeholder' : 'تایید کلمه عبور',
             'class' : 'form-control',
         }))
+
+class Dashboard_form(forms.Form):
+    first_name = forms.CharField(max_length=25, label='نام', widget=forms.TextInput(attrs={
+            'maxlength' : 25,
+            'placeholder' : 'نام',
+            'class' : 'form-control',
+        }),
+        validators=[
+            my_validators.validate_name,
+        ],
+        error_messages={
+            'max_length' : 'تعداد حروف ورودی نام نمیتواند بیش از 25 حرف باشد.',
+            'validators' : 'نام نمیتواند حاوی علامت های نقطه گذاری و اعداد باشد.',
+        })
+    last_name = forms.CharField(max_length=25, label='نام خانوادگی', widget=forms.TextInput(attrs={
+            'maxlength' : 25,
+            'placeholder' : 'نام خانوادگی',
+            'class' : 'form-control',
+        }),
+        validators=[
+            my_validators.validate_name,
+        ],
+        error_messages={
+            'max_length' : 'تعداد حروف ورودی نام خانوادگی نمیتواند بیش از 25 حرف باشد.',
+            'validators' : 'نام خانوادگی نمیتواند حاوی علامت های نقطه گذاری و اعداد باشد.',
+        })
+    avatar = forms.ImageField(label='تصویر پروفایل', required=False, widget=forms.FileInput(attrs={
+            'accept' : 'image/*',
+            'class' : 'form-control',
+            'style' : 'border-top-left-radius: 0; border-bottom-left-radius: 0;'
+        }),
+        validators=[
+            validate_image_file_extension,
+        ],
+        error_messages={
+            'validators' : 'لطفا یک تصویر مجاز وارد کنید.'
+        })
+
+    

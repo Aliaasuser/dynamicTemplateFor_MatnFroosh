@@ -1,0 +1,47 @@
+{% load static %}
+{% load thumbnail %}
+                <!-- user aside -->
+                <aside class="col-lg-3 col-md-4 col-12 d-flex justify-content-center p-2">
+                    <div class="col-md-12 col-sm-8 col-9 p-xl-3 p-md-2 p-3 border border-dark rounded shadow">
+
+                        <!-- user profile -->
+                        <div class="p-xl-2 p-md-1 p-2 border border-dark rounded shadow-sm mb-3 position-relative">
+                        {% thumbnail avatar '317x317' crop='center' quality=100 as av %}
+                            <img src="{{ av.url }}" alt="avatar" id="avatar-view" class="w-100">
+                        {% empty %}
+                            <img src="{% static 'images/profile-type-1.png' %}" alt="avatar" id="avatar-view" class="w-100">
+                        {% endthumbnail %}
+                        <!-- remove profile image -->
+                            <button type="button" id="remove-my-avatar" class="btn btn-danger badge p-1 position-absolute" style="bottom: 2%; left: 2%;">
+                                <i class="fa fa-xmark"></i>
+                            </button>
+                        </div>
+
+                        <!-- user options -->
+                        <div class="p-xl-2 p-md-1 p-2 border border-dark rounded shadow-sm">
+
+{% for option in options %}
+    {% if option.url == page_location %}
+                            <div class="btn-block bg-secondary text-right text-white p-2 rounded">
+                                <div class="pr-1 pl-1">
+                                    {{ option.text }}
+        {% if option.badge_color %}
+                                    <span {% if option.badge_id %}id="{{ option.badge_id }}" {% endif %}class="badge badge-{{ option.badge_color }} border border-white">{{ option.number }}</span>
+        {% endif %}
+                                    <i class="fa fa-{{ option.icon }} float-left mt-1"></i>
+                                </div>
+                            </div>
+    {% else %}
+                            <a href="{{ option.url }}" class="btn btn-outline-secondary btn-block text-right">
+                                {{ option.text }}
+        {% if option.badge_color %}
+                                    <span class="badge badge-{{ option.badge_color }} border border-white">{{ option.number }}</span>
+        {% endif %}
+                                <i class="fa fa-{{ option.icon }} float-left mt-1"></i>
+                            </a>
+    {% endif %}
+{% endfor %}
+
+                        </div>
+                    </div>
+                </aside>

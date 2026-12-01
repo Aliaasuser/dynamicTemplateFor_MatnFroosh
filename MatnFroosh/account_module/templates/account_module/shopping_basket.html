@@ -1,0 +1,308 @@
+{% extends 'shared/base.html' %}
+{% load render_partial %}
+{% load static %}
+
+{% block page_title %}سبد خرید{% endblock %}
+
+{% block page_contents %}
+            <div class="row ltr-just-me mt-3 mb-md-3">
+
+                <!-- basket section -->
+                <section class="col-lg-9 col-md-8 col-12 d-flex flex-wrap mt-md-5 mt-2 mb-md-5 mb-2">
+                    <div class="col-12 d-flex flex-wrap justify-content-center p-3 bg-white border border-secondary rounded shadow">
+
+                        <!-- basket contents -->
+                        <div class="card btn-block">
+                            <div class="card-header">
+                                <h6 class="card-title" style="color: orange;">محتویات سبد خرید</h6>
+                            </div>
+                            <div class="card-body">
+
+                                <div id="refresh-alert" class="alert alert-warning d-none"></div>
+
+                                <!-- shopping basket payment form -->
+                                <form id="shopping-basket" method="post">
+                                    {% csrf_token %}
+                                    <!-- list of products added to the basket -->
+                                    <div style="overflow-x: scroll;">
+                                        <table class="table">
+                                            <thead class="thead-light">
+                                                <tr>
+                                                    <th scope="col">#</th>
+                                                    <th scope="col">عنوان محصول</th>
+                                                    <th scope="col">قیمت</th>
+                                                    <th scope="col">تخفیف</th>
+                                                    <th scope="col">قیمت با اعمال تخفیفات</th>
+                                                    <th scope="col">اقدام</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="basket-contents">
+{% for connector in basket.cs_top %}
+                                                <tr data-cid="{{ connector.pk }}">
+                                                    <th scope="row">1</th>
+                                                    <td>{{ connector.product.title }}</td>
+                                                    <td data-role="price">{{ connector.price }}</td>
+                                                    <td class="{% if connector.product.discount and connector.product.discount.is_active  %}text-success"><i class="fa fa-check">{% else %}text-danger"><i class="fa fa-xmark">{% endif %}</i></td>
+                                                    <td data-role="payable">{{ connector.payable }}</td>
+                                                    <td><button type="button" class="remove-from-basket btn btn-danger badge">
+                                                        <i class="fa fa-xmark"></i>
+                                                    </button></td>
+                                                </tr>
+{% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <!-- total price -->
+                                    <div style="overflow-x: scroll;">
+                                        <table class="table">
+                                            <thead class="text-white" style="background-color: orangered;">
+                                                <tr>
+                                                    <th>قیمت مجموع فاکتور</th>
+                                                    <th>قیمت نهایی قابل پرداخت</th>
+                                                    <th>کد تخفیف</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td id="basket-price"><span>{{ basket.price }}</span> تومان</td>
+                                                    <td id="basket-payable"><span>{{ basket.payable }}</span> تومان</td>
+                                                    <td id="basket-discount"><span {% if basket.discount %}class="badge badge-success" data-code="{{ basket.discount.code }}">{{ basket.discount.precent }}%{% else %}>بدون تخفیف!{% endif %}</span> <button type="button" id="remove-basket-discount" class="btn btn-danger badge{% if not basket.discount %} d-none{% endif %}"><i class="fa fa-xmark"></i></button></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <!-- collapsible discount addition panel -->
+                                    <p>
+                                        <div class="custom-control custom-checkbox">
+                                            <input type="checkbox" class="custom-control-input" id="discountCheck">
+                                            <label class="custom-control-label cursor-pointer" for="discountCheck">کد تخفیف دارم!</label>
+                                        </div>
+                                    </p>
+                                    <div class="collapse mb-3" id="discountPanel">
+                                        <div class="card card-body">
+                                            <div class="card card-body col-12 col-xl-8 offset-xl-2">
+                                                <div>
+                                                    <div class="input-group mb-3">
+
+                                                        <!-- inter code -->
+                                                        <input type="text" id="discount-code" class="form-control" placeholder="ورود کد تخفیف"{% if basket.discount %} value="{{ basket.discount.code }}"{% endif %}>
+
+                                                        <!-- check code and add discount -->
+                                                        <div class="input-group-append">
+                                                            <button id="add-basket-discount" class="btn btn-outline-success" type="button"{% if basket.discount %} disabled{% endif %}>
+                                                                <i class="fa fa-tag"></i>
+                                                                <span class="d-sm-inline d-none">اعمال تخفیف</span>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <!-- spiner -->
+                                                <div class="col-12 d-none align-items-center justify-content-center pb-2">
+                                                    <div class="spinner-grow text-primary" style="width: 65px; height: 65px;" role="status"></div>
+                                                </div>
+
+                                                <!-- alerts -->
+                                                <div id="negative-alert" class="alert alert-danger d-none" role="alert">
+                                                    خطا! کد تخفیف ورودی معتبر نیست. شاید کد مذکور منقضی شده باشد.
+                                                </div>
+                                                <div id="positive-alert" class="alert alert-success{% if not basket.discount %} d-none{% endif %}" role="alert">
+                                                    موفق! تخفیف با موفقیت اعمال شد.
+                                                </div>
+                                            </div>
+                                            
+                                        </div>
+                                    </div>
+
+                                    <!-- payment and reset buttons -->
+                                    <button type="submit" class="btn btn-outline-success">
+                                        <i class="fa fa-check"></i>
+                                        <span>پرداخت</span>
+                                    </button>
+                                    <button type="button" id="emptying-basket" class="btn btn-outline-warning float-left">
+                                        <i class="fa fa-eraser"></i>
+                                        <span>پاک کردن همه</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+{% render_partial 'account_module.views.account_aside_section' user %}
+            </div>
+{% endblock %}
+
+{% block more_page_scripts %}
+<script>
+    $('#remove-my-avatar').on('click', function(){
+        let csrf = $('[name="csrfmiddleweretoken"]').val();
+        $.ajax({
+            url: "{% url 'remove_my_avatar' %}",
+            data: 'csrfmiddleweretoken=' + csrf,
+            method: 'POST',
+            beforeSend(xhr){
+                xhr.setRequestHeader('X-CSRFToken',  getCoockie('csrftoken'));
+            },
+        }).done(function(result){
+            if (result === 'removed your avatar!')
+                $('#avatar-view').attr('src', "{% static 'images/profile-type-1.png' %}");
+            else alert('مشکلی پیش آمد!');
+        }).fail(function(error){
+            alert(error.status);
+        });
+    });
+
+    function setCounterForBasketRows(){
+        let cOfProduct = $('#basket-contents tr');
+        for (let i = 0; i < cOfProduct.length; i++)
+            $(cOfProduct.get(i)).children('th').first().text(i + 1);
+    }
+    setCounterForBasketRows();
+
+    $('#basket-contents tr .remove-from-basket').on('click', function(){
+        let csrf = $('[name="csrfmiddleweretoken"]').val();
+        let parentRow = $($(this).parents('tr').get(0));
+        $.ajax({
+            url: "{% url 'remove_from_basket' %}",
+            data: 'csrfmiddleweretoken=' + csrf + '&' + 'removeWithId=' + parentRow.attr('data-cid'),
+            method: 'POST',
+            dataType: 'json',
+            async: false,
+            beforeSend(xhr){
+                xhr.setRequestHeader('X-CSRFToken',  getCoockie('csrftoken'));
+            },
+        }).done(function(result){
+            parentRow.remove();
+            setCounterForBasketRows();
+            $('#basket-price span').text(result.price);
+            $('#basket-payable span').text(result.payable);
+            $('#bp-num').text($('#basket-contents tr').length);
+        }).fail(function(error){
+            alert(error.status);
+        });
+    });
+
+    $('#remove-basket-discount').on('click', function(){
+        let csrf = $('[name="csrfmiddleweretoken"]').val();
+        let THIS = $(this);
+        $.ajax({
+            url: "{% url 'remove_basket_discount' %}",
+            data: 'csrfmiddleweretoken=' + csrf,
+            method: 'POST',
+            beforeSend(xhr){
+                xhr.setRequestHeader('X-CSRFToken',  getCoockie('csrftoken'));
+            },
+        }).done(function(result){
+            THIS.addClass('d-none');
+            $('#basket-discount span').text('بدون تخفیف!').removeClass('badge badge-success').removeAttr('data-code');
+            $('#basket-payable span').text(result);
+            $('#discount-code').val('');
+            $('#negative-alert, #positive-alert').addClass('d-none');
+            $('#add-basket-discount').removeAttr('disabled');
+        }).fail(function(error){
+            alert(error.status);
+        });
+    });
+
+{% if basket.discount %}
+    $('#discountCheck').click();
+{% endif %}
+
+    $('#discountCheck').on('change', function(){
+        setTimeout(() => {
+            if (!$(this).prop('checked') && !$('#remove-basket-discount').hasClass('d-none'))
+                $('#remove-basket-discount').click();
+        }, 500);
+    });
+
+    $('#add-basket-discount').on('click', function(){
+        let csrf = $('[name="csrfmiddleweretoken"]').val();
+        let THIS = $(this), discountCode = $('#discount-code').val();
+        $.ajax({
+            url: "{% url 'add_basket_discount' %}",
+            data: 'csrfmiddleweretoken=' + csrf + '&' + 'discountCode=' + discountCode,
+            method: 'POST',
+            dataType: 'json',
+            beforeSend(xhr){
+                xhr.setRequestHeader('X-CSRFToken',  getCoockie('csrftoken'));
+            },
+        }).done(function(result){
+            if (result.success){
+                $('#basket-discount span').text(result.precent + '%').addClass('badge badge-success').attr('data-code', discountCode);
+                $('#remove-basket-discount').removeClass('d-none');
+                $('#basket-payable span').text(result.payable);
+                $('#negative-alert').addClass('d-none');
+                $('#positive-alert').removeClass('d-none');
+                THIS.prop('disabled', true);
+            }
+            else{
+                $('#negative-alert').text(result.message).removeClass('d-none');
+                $('#positive-alert').addClass('d-none');
+            }
+        }).fail(function(error){
+            alert(error.status);
+        });
+    });
+
+    $('#emptying-basket').on('click', function(){
+        let csrf = $('[name="csrfmiddleweretoken"]').val();
+        $.ajax({
+            url: "{% url 'emptying_basket' %}",
+            data: 'csrfmiddleweretoken=' + csrf,
+            method: 'POST',
+            beforeSend(xhr){
+                xhr.setRequestHeader('X-CSRFToken',  getCoockie('csrftoken'));
+            },
+        }).done(function(result){
+            $('#basket-contents tr').remove();
+            $('#basket-price span').text(0);
+            $('#basket-payable span').text(0);
+            $('#bp-num').text(0);
+            $('#basket-discount span').text('بدون تخفیف!').removeClass('badge badge-success').removeAttr('data-code');
+            $('#discount-code').val('');
+            $('#negative-alert, #positive-alert').addClass('d-none');
+            $('#add-basket-discount').removeAttr('disabled');
+            if ($('#discountCheck').prop('checked')) $('#discountCheck').click();
+        }).fail(function(error){
+            alert(error.status);
+        });
+    });
+
+    $('#shopping-basket').on('submit', function(event){
+        let Prices = $('#basket-contents tr [data-role="price"]'),
+            Payables = $('#basket-contents tr [data-role="payable"]');
+        if (Prices.length == 0 || Payables.length == 0){
+            event.preventDefault();
+            $('#refresh-alert').text('سبد نمیتواند خالی باشد! شاید سبد شما محتوایی دارد که نمایش داده نشده. لطفا صفحه را بروزرسانی کنید.').removeClass('d-none');
+            return;
+        }
+        let data = '';
+        if (Prices.length > 0)
+            data = 'pPrice=' + $(Prices.get(0)).text();
+        for (let i = 1; i < Prices.length; i++)
+            data += '&pPrice=' + $(Prices.get(i)).text();
+        for (let i = 0; i < Payables.length; i++)
+            data += '&pPayable=' + $(Payables.get(i)).text();
+        let discount = $('#basket-discount span').attr('data-code');
+        if (discount) data += '&discount=' + discount;
+        $.ajax({
+            url: "{% url 'check_basket' %}",
+            data: data,
+            method: 'GET',
+            async: false,
+            dataType: 'json',
+        }).done(function(result){
+            if (!result.success){
+                event.preventDefault();
+                $('#refresh-alert').text(result.message).removeClass('d-none');
+            }
+        }).fail(function(error){
+            event.preventDefault();
+            alert(error.status);
+        });
+    });
+</script>
+{% endblock %}

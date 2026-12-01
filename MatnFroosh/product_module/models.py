@@ -5,10 +5,30 @@ from django.utils import timezone
 from django.conf import settings
 
 # Create your models here.
+
+class Discount_model(models.Model):
+    precent = models.IntegerField(verbose_name='درصد', default=0)
+    start_dt = models.DateTimeField(verbose_name='زمان شروع')
+    end_dt = models.DateTimeField(verbose_name='زمان پایان')
+
+    def __str__(self):
+        return f'تخفیف : {self.precent}%'
+
+    def is_active(self):
+        now = timezone.now()
+        if now >= self.start_dt and now < self.end_dt:
+            return True
+        return False
+
+    class Meta:
+        verbose_name = 'تخفیف'
+        verbose_name_plural = 'تخفیف ها'
+
 class ProductCategory_model(models.Model):
     title = models.CharField(verbose_name='عنوان دسته بندی', max_length=75, unique=True)
     is_active = models.BooleanField(verbose_name='فعال بودن', default=True)
     father = models.ForeignKey('ProductCategory_model', verbose_name='والد', on_delete=models.CASCADE, null=True, blank=True, related_name='children')
+    discount = models.ForeignKey(Discount_model, verbose_name='تخفیف', on_delete=models.PROTECT, null=True, blank=True, related_name='categories')
 
     def __str__(self):
         return self.title
@@ -40,6 +60,7 @@ class Product_model(models.Model):
     short_description = models.CharField(verbose_name='توضیحات کوتاه', max_length=700, null=True, blank=True)
     categories = models.ManyToManyField(ProductCategory_model, verbose_name='دسته بندی ها', blank=True, related_name='products')
     tags = models.ManyToManyField(ProductTag_model, verbose_name='برچسب ها', blank=True, related_name='products')
+    discount = models.ForeignKey(Discount_model, verbose_name='تخفیف', on_delete=models.PROTECT, null=True, blank=True, related_name='products')
 
     def save(self, *args, **kwargs):
         self.slug = slugify(self.title, allow_unicode=True)
@@ -100,3 +121,4 @@ class ProductDetails_model(models.Model):
     class Meta:
         verbose_name = 'جزئیات محصول'
         verbose_name_plural = 'جزئیات محصولات'
+

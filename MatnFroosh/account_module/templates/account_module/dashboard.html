@@ -1,0 +1,117 @@
+{% extends 'shared/base.html' %}
+{% load render_partial %}
+{% load static %}
+
+{% block page_title %}داشبورد{% endblock %}
+
+{% block page_contents %}
+            <div class="row ltr-just-me mt-3 mb-md-3">
+
+                <!-- dashboard section -->
+                <section class="col-lg-9 col-md-8 col-12 d-flex flex-wrap mt-md-5 mt-2 mb-md-5 mb-2">
+                    <div class="col-12 d-flex flex-wrap justify-content-center p-3 bg-white border border-secondary rounded shadow">
+
+                        <!-- account information - editable -->
+                        <div class="card btn-block">
+                            <div class="card-header">
+                                <h6 class="card-title text-info">اطلاعات حساب کاربری</h6>
+                            </div>
+                            <div class="card-body">
+{% if form %}
+    {% if form.errors %}
+                                <div class="alert alert-danger" role="alert">
+                                    {{ form.errors }}
+                                </div>
+    {% endif %}
+                                <div class="alert alert-warning" role="alert">
+                                    <i class="fa fa-triangle-exclamation"></i>
+                                    چنانچه تصویری بارگذاری نکنید، تصویر پروفایل شما تغییری نمی کند. برای حذف تصویر پروفایل خود میتوانید از دکمه قرمزرنگ روی بخش نمایش تصویر پروفایل استفاده کنید.
+                                </div>
+                                <form id="ed-profile-information" method="post" enctype="multipart/form-data">
+                                    {% csrf_token %}
+                                    <!-- edit your name -->
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <div class="form-group">
+                                                {{ form.first_name.label_tag }}
+                                                {{ form.first_name }}
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="form-group">
+                                                {{ form.last_name.label_tag }}
+                                                {{ form.last_name }}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- edit your profile image -->
+                                    {{ form.avatar.label_tag }}
+                                    <div class="input-group mb-3">
+                                        <div class="custom-file">
+                                            {{ form.avatar }}
+                                        </div>
+                                        <div class="input-group-append">
+                                            <button type="button" class="btn btn-secondary" id="clear-pi-uploaded">
+                                                <i class="fa fa-eraser"></i>
+                                                پاک کردن
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- action and reset buttons -->
+                                    <button type="submit" class="btn btn-outline-success">
+                                        <i class="fa fa-pen-to-square"></i>
+                                        <span>ویرایش</span>
+                                    </button>
+                                    <button type="reset" class="btn btn-outline-warning float-left">
+                                        <i class="fa fa-rotate"></i>
+                                        <span>بازنشانی</span>
+                                    </button>
+                                </form>
+{% else %}
+                                <h1 class="text-success">
+                                    <i class="fa fa-circle-check"></i>
+                                    تغییرات با موفقیت ذخیره شد.
+                                </h1>
+{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+{% render_partial 'account_module.views.account_aside_section' user %}
+            </div>
+{% endblock %}
+
+{% block more_page_scripts %}
+<script>
+    $('#clear-pi-uploaded').on('click', function(){
+        $('#id_avatar').val('');
+    });
+    
+    $('#remove-my-avatar').on('click', function(){
+        let csrf = $('[name="csrfmiddleweretoken"]').val();
+        $.ajax({
+            url: "{% url 'remove_my_avatar' %}",
+            data: 'csrfmiddleweretoken=' + csrf,
+            method: 'POST',
+            beforeSend(xhr){
+                xhr.setRequestHeader('X-CSRFToken', getCoockie('csrftoken'));
+            },
+        }).done(function(result){
+            if (result === 'removed your avatar!')
+                $('#avatar-view').attr('src', "{% static 'images/profile-type-1.png' %}");
+            else alert('مشکلی پیش آمد!');
+        }).fail(function(error){
+            alert(error.status);
+        });
+    });
+
+    let fname = "{% if user.first_name %}{{ user.first_name }}{% endif %}", lname = "{% if user.last_name %}{{ user.last_name }}{% endif %}";
+    $('#ed-profile-information button[type="reset"]').on('click', function(){
+        $('#ed-profile-information [name="first_name"]').attr('value', fname);
+        $('#ed-profile-information [name="last_name"]').attr('value', lname);
+    })
+</script>
+{% endblock %}

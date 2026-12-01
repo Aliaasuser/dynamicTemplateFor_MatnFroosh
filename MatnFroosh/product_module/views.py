@@ -20,7 +20,7 @@ class ShopPage_view(ListView):
         qs = qs.select_related('owner').prefetch_related(Prefetch(
             'owner__group_connectors',
             queryset=UserConnectorToUserGroup.objects.filter(
-                user_group_id=UserGroup_model.objects.get(title='products_owners').pk
+                user_group_id=UserGroup_model.objects.get(title__exact='products_owners').pk
             ),
             to_attr='connector_to_powners'
         )).prefetch_related(Prefetch(
@@ -85,7 +85,7 @@ class ProductDetails_view(DetailView):
         )).prefetch_related(Prefetch(
             'details__pcreators__group_connectors',
             queryset=UserConnectorToUserGroup.objects.filter(
-                user_group_id=UserGroup_model.objects.get(title='products_creators').pk
+                user_group_id=UserGroup_model.objects.get(title__exact='products_creators').pk
             ),
             to_attr='connector_to_pcreators'
         )).prefetch_related(Prefetch(
@@ -99,7 +99,7 @@ class ProductDetails_view(DetailView):
         )).select_related('owner').prefetch_related(Prefetch(
             'owner__group_connectors',
             queryset=UserConnectorToUserGroup.objects.filter(
-                user_group_id=UserGroup_model.objects.get(title='products_owners').pk
+                user_group_id=UserGroup_model.objects.get(title__exact='products_owners').pk
             ),
             to_attr='connector_to_powners'
         )).prefetch_related(Prefetch(
@@ -114,7 +114,7 @@ class ProductDetails_view(DetailView):
         return qs
 
 def product_preview_view(request, slug):
-    product = models.Product_model.objects.filter(is_active=True, is_deleted=False, slug=slug).select_related('details').first()
+    product = models.Product_model.objects.filter(is_active=True, is_deleted=False, slug__exact=slug).select_related('details').first()
     if not product or not product.details.has_preview:
         return Http404()
     return render(request, 'product_module/product-preview_page.html', context={'slug' : slug,})

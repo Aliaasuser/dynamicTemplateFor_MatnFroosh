@@ -35,3 +35,11 @@ $('.edit-filter').on('click', function(){
     else
         $(this).attr('href', '?' + filterName + '=' + filterValue);
 });
+
+function getCoockie(key){
+    const coockies = document.cookie.split(';');
+    for (let i = 0; i < coockies.length; i++)
+        if (coockies[i].substring(0, coockies[i].search('=')) === key)
+            return coockies[i].substring(coockies[i].search('=') + 1);
+    return '';
+}

@@ -10,7 +10,11 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -47,6 +51,7 @@ INSTALLED_APPS = [
     'comment_module',
     # external apps
     'django_render_partial',
+    'sorl.thumbnail',
 ]
 
 MIDDLEWARE = [
@@ -148,4 +153,14 @@ MAILERS = {
     'default': {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
+    'test': {
+        'BACKEND': os.environ['MAIL_TEST_BACKEND'],
+        'OPTIONS': {
+            'host': os.environ['MAIL_TEST_HOST'],
+            'use_tls': os.environ['MAIL_TEST_USE_TLS'],
+            'username': os.environ['MAIL_TEST_USERNAME'],
+            'password': os.environ['MAIL_TEST_PASSWORD'],
+            'port' : os.environ['MAIL_TEST_PORT'],
+        },
+    }
 }

@@ -1,0 +1,13 @@
+<section style="margin: 0; display: grid; grid-template-columns: auto 200px auto; grid-template-rows: auto 300px auto; align-items: center; justify-content: center; direction: rtl;">
+    <div style="background-color: rgb(255, 255, 225); border: 5px solid black; border-radius: 0 30px 0 30px; overflow: hidden;">
+        <header style="width: 100%; height: 60px; background-color: black; color: aqua;">
+            <h1 style="margin: 0; padding-right: 20px;">فعال سازی حساب کاربری</h1>
+        </header>
+        <section style="width: 100%; height: 200px;">
+            <p style="padding-right: 35px; font-size: 20px; font-weight: bold;">کاربر {{ user.username }}، شما با این ایمیل در سایت متن فروش به عنوان کاربر ثبت نام کرده اید. چنانچه این خود شما هستید برای فعال سازی حساب کاربری خود روی پیوند زیر ضربه بزنید. در غیر اینصورت به این ایمیل اهمیت ندهید.</p>
+        </section>
+        <footer style="box-sizing: border-box; width: 100%; height: 40px; padding: 5px; background-color: black; display: flex; justify-content: center; align-items: center;">
+            <a style="width: 100%; padding: 5px 0; text-align: center; color: white; text-decoration: none; font-size: large; font-weight: bold;" href="http://localhost:8000{% url 'account_activatin_page' user.email_active_code %}">فعال سازی حساب کاربری</a>
+        </footer>
+    </div>
+</section>
